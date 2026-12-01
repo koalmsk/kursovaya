@@ -29,3 +29,43 @@ curl http://127.0.0.1:8080/api/shipments/ТРЕК-НОМЕР
 400 для некорректного запроса. Для остановки сервиса нажмите Ctrl+C, затем
 выполните `docker compose down`. Данные сохраняются в именованном томе.
 Проверка кода: `go test ./...`.
+
+## Сервис отслеживания
+
+Оставьте PostgreSQL и `shipments` запущенными. В новой вкладке терминала
+из корня проекта запустите `tracking`.
+
+```sh
+export DATABASE_URL='postgres://shipments:local-dev@127.0.0.1:55432/shipments?sslmode=disable'
+go run ./cmd/tracking
+```
+
+По умолчанию `tracking` слушает порт 8081 и проверяет отправления через
+`shipments` на порту 8080. Адрес сервиса отправлений можно задать
+переменной `SHIPMENTS_URL`.
+
+В отдельной вкладке создайте отправление и подставьте его трек-номер.
+Первое обращение к `tracking` записывает начальное событие «Принято».
+Время этого события соответствует первому обращению к `tracking`.
+
+```sh
+NUMBER='ПОДСТАВЬ-ТРЕК-НОМЕР'
+TRACKING="http://127.0.0.1:8081/api/tracking/$NUMBER"
+
+curl -i "$TRACKING"
+curl -i "$TRACKING/events" -H 'Content-Type: application/json' -d '{"status":"В пути"}'
+curl -i "$TRACKING/events" -H 'Content-Type: application/json' -d '{"status":"Доставлено"}'
+curl -i "$TRACKING"
+```
+
+Запись события возвращает 201, чтение истории — 200. Неизвестный трек-номер
+возвращает 404, повторный этап и переход через этап — 409.
+
+Обычный `go test ./...` проверяет ответы tracking на неизвестный трек-номер
+и сбой shipments. Чтобы дополнительно проверить переходы и историю на
+PostgreSQL, запустите базу и выполните:
+
+```sh
+TRACKING_TEST_DATABASE_URL='postgres://shipments:local-dev@127.0.0.1:55432/shipments?sslmode=disable' \
+  go test -v ./cmd/tracking
+```
