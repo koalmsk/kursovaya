@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель оператора</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5 8 4.5 8-4.5M12 12v9M8 5.25l8 4.5"/></svg>
+      <h1>Панель оператора</h1>
+      <a href="/tracking.html">Страница клиента</a>
+    </header>
+    <div class="workspace">
+      <div class="forms">
+        <section>
+          <h2>Создать отправление</h2>
+          <form id="create">
+            <label for="origin">Откуда</label>
+            <input id="origin" name="origin" placeholder="Москва, Россия" required maxlength="200">
+            <label for="destination">Куда</label>
+            <input id="destination" name="destination" placeholder="Стамбул, Турция" required maxlength="200">
+            <button type="submit">Создать</button>
+          </form>
+        </section>
+        <section>
+          <h2>Найти отправление</h2>
+          <form id="search">
+            <label for="number">Трек-номер</label>
+            <input id="number" name="number" placeholder="S-…" required maxlength="100" spellcheck="false">
+            <button type="submit" class="secondary">Найти</button>
+          </form>
+        </section>
+      </div>
+      <section class="details" aria-labelledby="details-title">
+        <h2 id="details-title">Карточка отправления</h2>
+        <p id="empty">Создайте отправление или введите трек-номер.</p>
+        <p id="notice" role="status" hidden></p>
+        <div id="shipment" hidden>
+          <code id="tracking-number"></code>
+          <dl class="route">
+            <div><dt>Откуда</dt><dd id="route-origin"></dd></div>
+            <div><dt>Куда</dt><dd id="route-destination"></dd></div>
+          </dl>
+          <p id="current-status" class="status"></p>
+          <h3>История статусов</h3>
+          <ol id="history"></ol>
+          <button type="button" id="advance" hidden></button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

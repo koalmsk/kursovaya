@@ -1,4 +1,41 @@
 services:
+  frontend:
+    build: ./frontend
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8082}:80"
+    depends_on:
+      - frontend
+      - shipments
+      - tracking
+
+  shipments:
+    build:
+      context: .
+      args:
+        SERVICE: shipments
+    environment:
+      DATABASE_URL: postgres://shipments:local-dev@postgres:5432/shipments?sslmode=disable
+      LISTEN_ADDR: ":8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  tracking:
+    build:
+      context: .
+      args:
+        SERVICE: tracking
+    environment:
+      DATABASE_URL: postgres://shipments:local-dev@postgres:5432/shipments?sslmode=disable
+      LISTEN_ADDR: ":8081"
+      SHIPMENTS_URL: http://shipments:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:17-alpine
     environment:

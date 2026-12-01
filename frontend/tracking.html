@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отследить отправление</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Отследить отправление</h1>
+    </header>
+    <div class="workspace">
+      <section>
+        <h2>Поиск по трек-номеру</h2>
+        <form id="search">
+          <label for="number">Трек-номер</label>
+          <input id="number" name="number" placeholder="S-…" required maxlength="100" spellcheck="false">
+          <button type="submit">Найти</button>
+        </form>
+      </section>
+      <section class="details" aria-labelledby="details-title">
+        <h2 id="details-title">Статус отправления</h2>
+        <p id="empty">Введите трек-номер отправления.</p>
+        <p id="notice" role="status" hidden></p>
+        <div id="shipment" hidden>
+          <code id="tracking-number"></code>
+          <p><span id="current-status" class="status"></span></p>
+          <h3>История статусов</h3>
+          <ol id="history"></ol>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
