@@ -1,4 +1,4 @@
-name: Go tests
+name: Go tests and Compose smoke test
 on: [push, pull_request]
 
 permissions:
@@ -14,3 +14,16 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: go test ./...
+      - name: Build and start Docker Compose
+        run: docker compose up --build -d --wait --wait-timeout 60
+
+      - name: Verify shipment flow through gateway
+        run: bash scripts/smoke-test.sh
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop Docker Compose
+        if: always()
+        run: docker compose down -v
