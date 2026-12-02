@@ -32,8 +32,8 @@ GitHub Actions запускает тесты, собирает образы по
 
 ```sh
 export IMAGE_TAG='ПОЛНЫЙ_SHA_КОММИТА'
-docker stack deploy --with-registry-auth -c stack.yaml kursovaya
-docker stack services kursovaya
+docker stack deploy --with-registry-auth -c stack.yaml kursovaya-swarm
+docker stack services kursovaya-swarm
 ```
 
 Если пакет GHCR приватный, перед деплоем войдите через `docker login ghcr.io`
@@ -50,7 +50,7 @@ WEB_PORT=18082 bash scripts/smoke-test.sh
 ```
 
 Для этой команды нужны curl и jq. Стек предназначен для одноузлового
-учебного Swarm. Команда `docker stack rm kursovaya` останавливает его.
+учебного Swarm. Команда `docker stack rm kursovaya-swarm` останавливает его.
 
 ## Запуск Go-сервисов отдельно
 
