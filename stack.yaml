@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  frontend:
+    image: ghcr.io/koalmsk/kursovaya/frontend:${IMAGE_TAG}
+
+  gateway:
+    image: ghcr.io/koalmsk/kursovaya/gateway:${IMAGE_TAG}
+    ports:
+      - "18082:80"
+
+  shipments:
+    image: ghcr.io/koalmsk/kursovaya/shipments:${IMAGE_TAG}
+    environment:
+      DATABASE_URL: postgres://shipments:local-dev@postgres:5432/shipments?sslmode=disable
+      LISTEN_ADDR: ":8080"
+
+  tracking:
+    image: ghcr.io/koalmsk/kursovaya/tracking:${IMAGE_TAG}
+    environment:
+      DATABASE_URL: postgres://shipments:local-dev@postgres:5432/shipments?sslmode=disable
+      LISTEN_ADDR: ":8081"
+      SHIPMENTS_URL: http://shipments:8080
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: shipments
+      POSTGRES_USER: shipments
+      POSTGRES_PASSWORD: local-dev
+    volumes:
+      - shipments_data:/var/lib/postgresql/data
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+
+volumes:
+  shipments_data:

@@ -1,4 +1,4 @@
-name: Go tests and Compose smoke test
+name: Test and publish images
 on: [push, pull_request]
 
 permissions:
@@ -6,7 +6,10 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -19,6 +22,18 @@ jobs:
 
       - name: Verify shipment flow through gateway
         run: bash scripts/smoke-test.sh
+
+      - name: Publish tested images to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for service in frontend gateway shipments tracking; do
+            image="ghcr.io/$GITHUB_REPOSITORY/$service:$GITHUB_SHA"
+            docker tag "$(docker compose images -q "$service")" "$image"
+            docker push "$image"
+          done
 
       - name: Show container logs on failure
         if: failure()

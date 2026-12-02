@@ -21,6 +21,37 @@ Compose запускает пять сервисов: frontend, gateway, shipmen
 postgres. Gateway отдаёт страницу и направляет запросы в Go API.
 Для остановки стека выполните `docker compose down`. Данные остаются в томе.
 
+## Выпуск и развёртывание в Docker Swarm
+
+GitHub Actions запускает тесты, собирает образы под Linux ARM64 и проверяет
+сценарий через Compose. После успешной проверки push в main публикует четыре
+образа в GHCR с полным SHA коммита. На pull request выполняются проверки.
+
+Скопируйте полный SHA успешного запуска. На учебном Mac с Docker Desktop
+и активным Swarm выполните из корня проекта:
+
+```sh
+export IMAGE_TAG='ПОЛНЫЙ_SHA_КОММИТА'
+docker stack deploy --with-registry-auth -c stack.yaml kursovaya
+docker stack services kursovaya
+```
+
+Если пакет GHCR приватный, перед деплоем войдите через `docker login ghcr.io`
+с токеном GitHub с правом `read:packages`. Стенд использует отдельный том
+PostgreSQL и порт 18082. Просмотр в браузере:
+
+- [Оператор](http://127.0.0.1:18082/)
+- [Клиент](http://127.0.0.1:18082/tracking.html)
+
+Проверка API той же командой, что запускает CI:
+
+```sh
+WEB_PORT=18082 bash scripts/smoke-test.sh
+```
+
+Для этой команды нужны curl и jq. Стек предназначен для одноузлового
+учебного Swarm. Команда `docker stack rm kursovaya` останавливает его.
+
 ## Запуск Go-сервисов отдельно
 
 ## Сервис отправлений
